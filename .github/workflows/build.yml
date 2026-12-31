@@ -13,4 +13,13 @@ jobs:
         run: |
           for z in *.zip; do [ -f "$z" ] && unzip -oq "$z"; done
           cd "$(dirname "$(find . -name project.godot | head -1)")"
-          keytool -genkeypair -keystore
+          keytool -genkeypair -keystore "$HOME/debug.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug"
+          mkdir -p ~/.config/godot "$GITHUB_WORKSPACE/out"
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' "$JAVA_HOME" "$ANDROID_HOME" > ~/.config/godot/editor_settings-4.3.tres
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/debug.keystore" GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          godot --headless --import
+          godot --headless --export-release "Windows" "$GITHUB_WORKSPACE/out/LostWorld.exe"
+          godot --headless --export-debug "Android" "$GITHUB_WORKSPACE/out/LostWorld.apk"
+          test -s "$GITHUB_WORKSPACE/out/LostWorld.exe" && test -s "$GITHUB_WORKSPACE/out/LostWorld.apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: LostWorld-APK-EXE, path: out/ }

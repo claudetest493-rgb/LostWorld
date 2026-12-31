@@ -1,0 +1,16 @@
+name: Build LOST WORLD
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: chickensoft-games/setup-godot@v2
+        with: { version: 4.3.0, use-dotnet: false, include-templates: true }
+      - name: Export
+        run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -oq "$z"; done
+          cd "$(dirname "$(find . -name project.godot | head -1)")"
+          keytool -genkeypair -keystore
